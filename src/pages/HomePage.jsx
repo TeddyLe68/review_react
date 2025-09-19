@@ -4,8 +4,9 @@ import "./HomePage.css";
 export function HomePage() {
   return (
     <>
-      {/* Header Component */}
+      <link rel="icon" type="image/svg+xml" href="home-favicon.png" />
       <title>Home</title>
+      {/* Header Component */}
       <Header />
       {/* Home Page Content */}
       <div className="home-page">
