@@ -1,15 +1,20 @@
 import { Header } from "../components/Header";
+import axios from "axios";
 import "./HomePage.css";
 import { products } from "../../starting-code/data/products";
 
 export function HomePage() {
-  fetch("http://localhost:3000/api/products")
-    .then((response) => {
-      return response.json();
-    })
-    .then((data) => {
-      console.log(data);
-    });
+  // fetch chính là việc mà gửi request cho server để lấy dữ liệu về (API), nó sẽ trả về 1 promise chứa response vì việc lấy dữ liệu từ server là bất đồng bộ nên ta phải dùng promise để xử lý, khi ta lấy được response rồi thì ta sẽ dùng hàm .json() để chuyển đổi response đó thành định dạng JSON, hàm .json() này cũng trả về 1 promise nên ta lại dùng .then() để xử lý tiếp, trong .then() này ta sẽ có dữ liệu ở định dạng JSON và ta có thể sử dụng nó.
+  // fetch("http://localhost:3000/api/products")
+  //   .then((response) => {
+  //     return response.json();
+  //   })
+  //   .then((data) => {
+  //     console.log(data);
+  //   });
+  axios.get("http://localhost:3000/api/products").then((response) => {
+    console.log(response.data);
+  });
 
   return (
     <>
