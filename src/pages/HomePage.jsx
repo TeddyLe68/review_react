@@ -2,6 +2,7 @@ import { Header } from "../components/Header";
 import axios from "axios";
 import "./HomePage.css";
 import { useEffect, useState } from "react";
+import { formatMoney } from "../utils/money.js";
 
 export function HomePage({ carts }) {
   // fetch chính là việc mà gửi request cho server để lấy dữ liệu về (API), nó sẽ trả về 1 promise chứa response vì việc lấy dữ liệu từ server là bất đồng bộ nên ta phải dùng promise để xử lý, khi ta lấy được response rồi thì ta sẽ dùng hàm .json() để chuyển đổi response đó thành định dạng JSON, hàm .json() này cũng trả về 1 promise nên ta lại dùng .then() để xử lý tiếp, trong .then() này ta sẽ có dữ liệu ở định dạng JSON và ta có thể sử dụng nó.
@@ -56,7 +57,7 @@ export function HomePage({ carts }) {
                     </div>
 
                     <div className="product-price">
-                      $ {(product.priceCents / 100).toFixed(2)}
+                      {formatMoney(product.priceCents)}
                     </div>
 
                     <div className="product-quantity-container">
