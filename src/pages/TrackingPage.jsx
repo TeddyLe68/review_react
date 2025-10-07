@@ -1,8 +1,55 @@
 import { Header } from "../components/Header";
-import { Link } from "react-router";
+import { Link, useParams } from "react-router";
 import "./TrackingPage.css";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import dayjs from "dayjs";
 
-export function TrackingPage() {
+export function TrackingPage({ carts }) {
+  const [trackingInfo, setTrackingInfo] = useState(null);
+  const { orderId, productId } = useParams();
+  useEffect(() => {
+    const fetchTrackingInfo = async () => {
+      const response = await axios.get(
+        `/api/orders/${orderId}?expand=products`
+      );
+      setTrackingInfo(response.data);
+    };
+    fetchTrackingInfo();
+  }, [orderId]);
+
+  if (!trackingInfo) {
+    return null;
+  }
+
+  const orderProduct = trackingInfo.products.find((products) => {
+    return products.productId === productId;
+  });
+  console.log(trackingInfo);
+  console.log(orderProduct);
+
+  // Tính toán phần trăm giao hàng băng cách lấy thời gian đã trôi qua chia cho tổng thời gian giao hàng
+  // Thời gian đã trôi qua = thời gian hiện tại - thời gian đặt hàng
+  // Tổng thời gian giao hàng = thời gian giao hàng ước tính - thời gian đặt hàng
+
+  const totalDeliveryTimeMs =
+    orderProduct.estimatedDeliveryTimeMs - trackingInfo.orderTimeMs;
+  console.log("total: ", totalDeliveryTimeMs);
+
+  const timePassedMs = dayjs().valueOf() - trackingInfo.orderTimeMs;
+  console.log("passed: ", timePassedMs);
+
+  let deliveryPercent = (timePassedMs / totalDeliveryTimeMs) * 100;
+
+  if (deliveryPercent > 100) {
+    deliveryPercent = 100;
+  }
+  console.log(deliveryPercent);
+
+  const isPreparing = deliveryPercent < 33;
+  const isShipped = deliveryPercent >= 33 && deliveryPercent < 100;
+  const isDelivered = deliveryPercent >= 100;
+
   return (
     <>
       <link rel="icon" type="image/svg+xml" href="tracking-favicon.png" />
@@ -15,27 +62,38 @@ export function TrackingPage() {
             View all orders
           </Link>
 
-          <div className="delivery-date">Arriving on Monday, June 13</div>
-
-          <div className="product-info">
-            Black and Gray Athletic Cotton Socks - 6 Pairs
+          <div className="delivery-date">
+            {deliveryPercent >= 100 ? "Delivered " : "Ariving on "}
+            {dayjs(orderProduct.estimatedDeliveryTimeMs).format("dddd, MMMM D")}
           </div>
 
-          <div className="product-info">Quantity: 1</div>
+          <div className="product-info">{orderProduct.product.name}</div>
 
-          <img
-            className="product-image"
-            src="images/products/athletic-cotton-socks-6-pairs.jpg"
-          />
+          <div className="product-info">Quantity: {orderProduct.quantity}</div>
+
+          <img className="product-image" src={orderProduct.product.image} />
 
           <div className="progress-labels-container">
-            <div className="progress-label">Preparing</div>
-            <div className="progress-label current-status">Shipped</div>
-            <div className="progress-label">Delivered</div>
+            <div
+              className={`progress-label ${isPreparing && "current-status"}`}
+            >
+              Preparing
+            </div>
+            <div className={`progress-label ${isShipped && "current-status"}`}>
+              Shipped
+            </div>
+            <div
+              className={`progress-label ${isDelivered && "current-status"}`}
+            >
+              Delivered
+            </div>
           </div>
 
           <div className="progress-bar-container">
-            <div className="progress-bar"></div>
+            <div
+              className="progress-bar"
+              style={{ width: `${deliveryPercent}%` }}
+            ></div>
           </div>
         </div>
       </div>

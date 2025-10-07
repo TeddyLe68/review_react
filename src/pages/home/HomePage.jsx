@@ -17,10 +17,12 @@ export function HomePage({ carts }) {
   // axios là 1 thư viện giúp ta gửi request cho server để lấy dữ liệu về (API), nó cũng trả về 1 promise chứa response vì việc lấy dữ liệu từ server là bất đồng bộ nên ta phải dùng promise để xử lý, khi ta lấy được response rồi thì ta có thể sử dụng nó luôn mà không cần phải chuyển đổi gì cả vì axios đã làm việc đó giúp ta rồi.
   const [products, setProducts] = useState([]);
   useEffect(() => {
-    axios.get("/api/products").then((response) => {
-      setProducts(response.data);
+    const fetchingProducts = async () => {
+      const response = await axios.get("/api/products");
       console.log(response.data);
-    });
+      setProducts(response.data);
+    };
+    fetchingProducts();
   }, []);
 
   return (
